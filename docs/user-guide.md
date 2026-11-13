@@ -1,7 +1,7 @@
 # User guide
 
-This guide is for people who want to *use* Hams on Windows. Developers who run it from source should start with
-the [README](../README.md). If something doesn't work, see [troubleshooting.md](troubleshooting.md); for hardware
+This guide is for people who want to *use* Hams: on Windows with the installer, or on Linux (see [Linux](#linux)).
+Developers who work on the code should start with the [README](../README.md). If something doesn't work, see [troubleshooting.md](troubleshooting.md); for hardware
 requirements and measured speeds, see [hardware.md](hardware.md).
 
 Hams turns speech into text at your cursor. You press a hotkey, speak, press it again, and the text is pasted into
@@ -29,11 +29,13 @@ Hams needs no other software for dictation. Ollama is optional (see [Optional: O
 The first start downloads the speech recognition model, so it needs an internet connection once. After that, Hams
 works offline.
 
-On first start, a short setup assistant walks you through these steps. Every step can be skipped, and you can run
-it again later from the settings, the tray menu, or with `Hams.exe --setup`.
+On first start, a short setup assistant walks you through these steps. Only the speech model is required; the other
+steps can be left as they are with *Next*. You can run the assistant again later from *Settings → General → Setup
+assistant → Run again*, the tray menu, or with `Hams.exe --setup`.
 
 1. **Graphics card.** With an NVIDIA graphics card, Hams offers to download NVIDIA's CUDA libraries (cuBLAS, cuDNN
-   and NVRTC from PyPI, a one-time download of about 1.4 GB, about 2 GB unpacked). Without them, or without an
+   and NVRTC from PyPI, a one-time download of 1.37 GB, about 2 GB unpacked; about 3.4 GB must be free while it
+   unpacks). Without them, or without an
    NVIDIA card, Hams runs on the CPU, which works but is slower. The download is checked against pinned SHA-256
    hashes, continues where it stopped after an interruption, and lands in `%LOCALAPPDATA%\Hams\cuda`. The same
    download is available from a terminal:
@@ -43,12 +45,12 @@ it again later from the settings, the tray menu, or with `Hams.exe --setup`.
    ```
 
    Restart Hams afterwards if you used the terminal.
-2. **Speech model.** Hams suggests *Turbo* (1.6 GB) with a GPU and *Small* (0.5 GB) without one.
+2. **Speech model.** Hams suggests *Turbo* (1.6 GB) with a GPU and *Small* (486 MB) without one.
    [hardware.md](hardware.md) has measured speeds for every model.
 3. **Microphone.** Pick a device and say a few words; a level bar shows whether Hams hears you.
 4. **Text cleanup (optional).** If Ollama is running, Hams can download the default cleanup model through it
-   (several GB). If not, cleanup stays off and *Get Ollama* opens the Ollama download page in your browser. See
-   [Optional: Ollama](#optional-ollama).
+   (several GB). If not, cleanup stays off and *Get Ollama* opens the Ollama download page in your browser. After
+   installing Ollama, press *Check again*, or run the assistant again later. See [Optional: Ollama](#optional-ollama).
 
 The interface language follows Windows (English, or German on a German Windows) and the dictation language follows
 the interface language. Change either one in the settings (see [Dictation languages](#dictation-languages)).
@@ -63,7 +65,7 @@ chose), you can dictate.
 | Hotkey | Mode | What happens |
 |---|---|---|
 | `Ctrl+Shift+Space` | Dictation | record → transcribe → (optional) clean up with Ollama → paste |
-| `Ctrl+Shift+Alt+Space` | Prompt | record → transcribe → send to Ollama as a question → paste the answer |
+| `Ctrl+Shift+Alt+Space` | Ask AI | record → transcribe → send to Ollama as a question → paste the answer |
 
 1. Click into the window where the text should go (an editor, a chat box, a browser field).
 2. Press `Ctrl+Shift+Space`. A short beep plays and the Hams window shows *Recording* with a level meter.
@@ -78,11 +80,11 @@ Hams pastes by putting the text on the clipboard and sending `Ctrl+V`. The text 
 afterwards, so you can paste it again elsewhere. If Windows clipboard history (`Win+V`) is on, it is kept there
 too.
 
-### Prompt mode
+### Ask AI (prompt mode)
 
-Prompt mode needs Ollama. Press `Ctrl+Shift+Alt+Space`, speak a request ("write a polite reply saying I'll be late
-by ten minutes"), press the hotkey again. Hams sends the transcribed text to the *prompt model* in Ollama and
-pastes the answer. Long answers take a few seconds; the window shows *Writing answer …* meanwhile. Without Ollama
+*Ask AI* needs Ollama. Press `Ctrl+Shift+Alt+Space`, speak a question or a task ("write a polite reply saying I'll be
+late by ten minutes"), press the hotkey again. Hams sends the transcribed text to the *Ask AI model* in Ollama and
+pastes the answer instead of your words. Long answers take a few seconds; the window shows *Writing answer …* meanwhile. Without Ollama
 you get *AI answer failed — Ollama isn't responding*.
 
 ### Window and tray icon
@@ -100,8 +102,8 @@ Hams keeps running in the tray. Right-click the tray icon for:
 Every pasted text is also saved as a plain-text file in `%LOCALAPPDATA%\Hams\transcripts`, named after the date and
 time (`2026-11-13_09-41-07.txt`). Delete these files whenever you like; Hams does not read them back.
 
-Only one Hams runs at a time. Starting it again from the Start menu just reminds you that it is already running in
-the tray; `Hams.exe --settings` opens the settings of the running instance instead.
+Only one Hams runs at a time. Starting it again from the Start menu brings the window of the running Hams to the
+front (handy when the window is hidden); `Hams.exe --settings` opens its settings instead.
 
 ## Settings
 
@@ -112,9 +114,9 @@ to your configuration file.
 |---|---|
 | Recording | microphone, live input level |
 | Transcription | Whisper model (download, switch, delete downloaded models), dictation language, hardware in use |
-| AI | text cleanup on/off, cleanup model, prompt model, Ollama status |
+| AI | text cleanup on/off, cleanup model, Ask AI model, Ollama status; *Download* for a cleanup model that isn't installed yet |
 | Shortcuts | both hotkeys, each with *Change* (see [Changing the hotkeys](#changing-the-hotkeys)); *Restart* button for when hotkeys stop responding |
-| General | sound on start/stop, light or dark appearance, interface language, *Check for updates*, *Run again* for the setup assistant |
+| General | sound on start/stop, light or dark appearance, interface language, *Check for updates*, *Edit* for the glossary, *Run again* for the setup assistant |
 
 Model switches and dictation language apply from the next recording. The interface language applies after a
 restart (the settings offer a *Restart* button).
@@ -130,7 +132,7 @@ refuses combinations Windows keeps for itself or that would break typing (for ex
 Ctrl+V, F12), the combination the other Hams hotkey already uses, and combinations another program has registered
 (*… is in use by another app*). An accepted combination works immediately, without a restart, and is saved to
 `[hotkeys]` in `config.toml`. **Default** (shown while changing a hotkey that differs from its default) restores
-`Ctrl+Shift+Space` for dictation or `Ctrl+Shift+Alt+Space` for prompt mode.
+`Ctrl+Shift+Space` for dictation or `Ctrl+Shift+Alt+Space` for *Ask AI*.
 
 On Linux, KDE manages the hotkeys of the desktop portal: change them in *System Settings → Keyboard → Shortcuts*.
 
@@ -139,7 +141,7 @@ On Linux, KDE manages the hotkeys of the desktop portal: change them in *System 
 Everything, including options that have no control in the settings window, lives in
 
 ```
-%APPDATA%\Hams\config.toml
+%APPDATA%\Hams\config.toml        (Linux: ~/.config/hams/config.toml, or $XDG_CONFIG_HOME/hams)
 ```
 
 Hams creates it on first start. All available keys and their defaults are documented in
@@ -166,6 +168,29 @@ off the update check (see [Privacy](#privacy)):
 check = false
 ```
 
+The most useful keys:
+
+| Section | Key | Purpose |
+|---|---|---|
+| `[model]` | `size`, `device_priority`, `compute_priority` | Whisper model (`tiny` … `large-v3`, `turbo`) and fallback chain (GPU `float16` → `int8_float16` → `int8` → CPU) |
+| `[transcription]` | `language`, `beam_size`, `vad_filter` | dictation language (see [Dictation languages](#dictation-languages)); `beam_size = 1` is greedy and fast |
+| `[ollama]` | `cleanup_enabled`, `model_transcript_cleanup`, `model_prompt_generate`, `keep_alive`, `warmup_on_start`, `url`, `cleanup_prompt_file` | `cleanup_enabled = false` pastes the raw text, the fastest option |
+| `[hotkeys]` | `transcript`, `prompt` | global shortcuts (dictation and *Ask AI*) |
+| `[audio]` | `device`, `max_recording_seconds` | microphone by name or index, auto-stop |
+| `[ui]` | `language`, `appearance`, `sound_feedback` | interface language `"auto"` (default), `"en"` or `"de"`; light or dark; beeps |
+| `[updates]` | `check` | daily update notice via `api.github.com` (default `true`, `false` turns it off) |
+
+**Interface language.** With `language = "auto"`, Hams uses German when the operating system's display language is
+German (Windows: the user's UI language; Linux: `LC_ALL`, `LC_MESSAGES` or `LANG`) and English otherwise. A new
+language applies after a restart; the settings window says so and has a *Restart* button.
+
+**Cleanup prompts.** The instructions to Ollama are [`hams/prompts/cleanup.txt`](../hams/prompts/cleanup.txt)
+(German dictation) and [`hams/prompts/cleanup.en.txt`](../hams/prompts/cleanup.en.txt) (all other languages). A
+custom file set with `[ollama] cleanup_prompt_file` is used for every language.
+
+**Upgrading from *Wisper*.** Versions from before the rename used the working title *Wisper*. On first start Hams
+copies `%APPDATA%\Wisper` (Linux: `~/.config/Wisper`) to the new folder once; the old folder is left untouched.
+
 ## Dictation languages
 
 The interface language (English or German) and the language you *speak* are separate settings.
@@ -178,20 +203,27 @@ Dictation language*, or set `[transcription] language` to `"de"`, `"en"`, `"fr"`
 - If you always speak the same language, pick it explicitly. *Automatic* can misjudge very short recordings
   (a word or two).
 - The Whisper models are multilingual, so switching costs no download and no restart.
-- Hams does not translate. The Ollama cleanup is told to keep the language you spoke.
+- Hams does not translate. The Ollama cleanup is told to keep the language you spoke. Its instructions are
+  German for German dictation and English (naming the language) for every other one.
+- Each language has its own Whisper hint sentence for the glossary words. With *Automatic*, a detected language
+  outside the list is transcribed without glossary hints and cleaned up with neutral English instructions.
 - All accuracy and speed measurements in this project were made in German (thesis) or on short synthetic English
   and German samples ([hardware.md](hardware.md)). The other languages work but are not benchmarked.
 
 ## Glossary: names and special words
 
-Whisper sometimes misspells names, products or jargon. The glossary fixes that. On first use Hams creates
+Whisper sometimes misspells names, products or jargon. The glossary fixes that. Open it with *Settings → General →
+Glossary → Edit*: Hams opens the file in your default editor for `.toml` files (on Linux via `xdg-open`) and creates it
+first from a template (German or English, depending on your dictation language) if it doesn't exist yet. The file
+is
 
 ```
-%APPDATA%\Hams\glossar.toml
+%APPDATA%\Hams\glossary.toml          (Linux: ~/.config/hams/glossary.toml)
 ```
 
-from a template (German or English, depending on your dictation language). Open it in any text editor. Changes
-apply from the next recording; no restart needed.
+Installations from version 1.0 or earlier have it under the German name `glossar.toml`; Hams keeps using that file
+if it exists. Save the file, and the next dictation uses it: Hams checks for changes before every recording, no
+restart needed. If Windows asks which program to use, pick Notepad or any text editor.
 
 ```toml
 # Words Whisper should know. Put the important ones first; keep the list short.
@@ -215,19 +247,103 @@ Without Ollama, Hams pastes exactly what Whisper recognised. That is the fastest
 With Ollama, Hams can:
 
 - **clean up** each dictation (punctuation, filler words, obvious recognition errors), and
-- answer spoken questions in **prompt mode**.
+- answer spoken questions with **Ask AI**.
 
-To set it up:
+To set it up, no terminal needed:
 
-1. Install Ollama from [ollama.com/download](https://ollama.com/download).
-2. Download a model, for example `ollama pull qwen3.5:9b` (the default Hams expects; it is several gigabytes and
-   wants a GPU with enough free VRAM next to Whisper to be quick). Smaller models work too.
-3. In *Settings → AI*, choose the cleanup model and the prompt model. The status line there says *Ollama is
-   running* when Hams can reach it.
+1. Install Ollama from [ollama.com/download](https://ollama.com/download) and start it (it runs in the tray).
+2. Run the setup assistant again: *Settings → General → Setup assistant → Run again*. On the *Text cleanup* page it
+   finds Ollama and offers to download the default model, `qwen3.5:9b`, with a progress bar. It is several
+   gigabytes and wants a GPU with enough free VRAM next to Whisper to be quick. Alternatively, *Settings → AI* shows
+   a *Download* button whenever the selected cleanup model isn't installed.
+3. In *Settings → AI*, switch on *Clean up text* and choose the cleanup model and the *Ask AI* model. The status line
+   there says *Ollama is running* when Hams can reach it.
+
+Other models can be added in the Ollama app, or with `ollama pull <model>` in a terminal; Hams lists every installed
+model. Smaller models work too.
 
 If Ollama is slow (more than 30 s for cleanup) or not running, Hams pastes the raw text instead and says so
 (*Pasted · without cleanup*). Hams talks to Ollama at `http://127.0.0.1:11434`. A different address can be set with
 `[ollama] url`; anything other than the local machine must use `https://`.
+
+## Updating Hams
+
+When a new version is out, Hams says so once with a tray notification and keeps a notice in the tray menu and under
+*Settings → General* (see [Privacy](#privacy) for how the check works and how to turn it off). Hams never updates
+itself. To update:
+
+1. Click *View* on the notice (or open the
+   [latest release](https://github.com/Mosaik114/hams/releases/latest)) and download
+   `Hams-Setup-<version>.exe`.
+2. Run it. If Hams is running, the setup asks you to quit it first (tray icon → *Quit*).
+3. The setup replaces the program in place. Your settings, glossary, transcripts, downloaded speech models and GPU
+   libraries are kept, and the setup assistant doesn't open again.
+
+To go back to an older version, uninstall Hams (answer *No* when asked about your data) and install the older setup
+from the [releases page](https://github.com/Mosaik114/hams/releases).
+
+## Linux
+
+Hams runs on Linux as well. It is made for **Kubuntu / KDE Plasma on Wayland** and the system setup uses `apt`, so
+Ubuntu-based distributions are the easy path. Other desktops and distributions may work but are untested; global
+hotkeys need a desktop that supports the XDG Desktop Portal *GlobalShortcuts* (KDE Plasma 6 does). There is no
+installer yet: you run Hams from a copy of the repository.
+
+**1. Get the code.**
+
+```bash
+sudo apt install git curl
+git clone https://github.com/Mosaik114/hams.git
+cd hams
+```
+
+**2. One-time system setup** (needs `sudo`, then a reboot):
+
+```bash
+sudo bash linux/setup-system.sh
+```
+
+It installs `python3-tk` (windows), `libportaudio2` (microphone and sounds), `wl-clipboard` (clipboard on Wayland)
+and `gir1.2-ayatanaappindicator3-0.1` (tray icon), and adds a udev rule that lets the logged-in user use
+`/dev/uinput`: Wayland doesn't let programs send keystrokes to other windows, so Hams pastes through its own virtual
+keyboard. Add `--with-nvidia-driver` to also install the NVIDIA driver Ubuntu recommends (`ubuntu-drivers install`);
+without that flag your driver setup is left alone. `sudo bash linux/setup-system.sh --remove` takes the
+`/dev/uinput` permission back. Reboot when it is done.
+
+**3. Install Hams** with [uv](https://docs.astral.sh/uv/) (it fetches the right packages quickly):
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh      # installs uv; open a new terminal afterwards
+uv venv --system-site-packages --python /usr/bin/python3 .venv
+uv pip install --python .venv/bin/python -e ".[cuda]"   # with an NVIDIA GPU
+# without an NVIDIA GPU:  uv pip install --python .venv/bin/python -e .
+```
+
+`--system-site-packages` lets Hams use Tk and the tray library from step 2.
+
+**4. Start it.**
+
+```bash
+.venv/bin/python -m hams
+```
+
+The setup assistant opens, as on Windows. The first time Hams registers its hotkeys, KDE asks you to confirm them;
+you can change them later in *System Settings → Keyboard → Shortcuts*.
+
+**5. Optional: Start menu entry and autostart.**
+
+```bash
+.venv/bin/python hams/setup_autostart.py            # remove again with --remove
+```
+
+This adds Hams to the application menu (KDE needs that entry to assign the hotkeys to Hams) and starts it at login as
+a systemd user service. `linux/show-hams.sh` brings the window to the front, or starts Hams if it isn't running;
+bind it to a key or a panel button. Starting Hams a second time does the same.
+
+On Linux the files are in `~/.config/hams` (`config.toml`, `glossary.toml`, `setup.json`) and `~/.local/share/hams`
+(`logs`, `transcripts`); the Whisper models are in `~/.cache/huggingface/hub`. To update, run
+`git pull` in the folder and repeat the `uv pip install` line. To uninstall, run `setup_autostart.py --remove`,
+`sudo bash linux/setup-system.sh --remove`, and delete the folder.
 
 ## Uninstall
 
@@ -238,7 +354,7 @@ and the autostart entry. It then asks whether to delete your data as well:
 
 | Folder | Contents | Deleted |
 |---|---|---|
-| `%APPDATA%\Hams` | `config.toml`, `glossar.toml`, `setup.json` (setup assistant state) | only if you answer *Yes* |
+| `%APPDATA%\Hams` | `config.toml`, `glossary.toml` (older installs: `glossar.toml`), `setup.json` (setup assistant state) | only if you answer *Yes* |
 | `%LOCALAPPDATA%\Hams` | `logs\`, `transcripts\`, `cuda\` (GPU libraries, about 2 GB) | only if you answer *Yes* |
 | `%USERPROFILE%\.cache\huggingface\hub` | downloaded Whisper models | **never** |
 
@@ -273,11 +389,11 @@ only check-in is an update check that you can turn off (see below).
 | Downloading a Whisper model (first start, or choosing a new one) | `huggingface.co`, which redirects the large file to its download CDN (hosts under `hf.co`) | standard HTTP requests for the public model files; no audio or text |
 | Every time a model is loaded (each start, each switch) | `huggingface.co` | a metadata request asking whether the cached model is current. Without internet this fails silently and the cached copy is used |
 | `--install-gpu-support` / GPU step of the setup assistant | `files.pythonhosted.org` (PyPI) | download of three pinned NVIDIA wheels (cuBLAS, cuDNN, NVRTC) |
-| Cleanup step of the setup assistant, if you start the model download | your local Ollama, which then downloads the model from its own registry (`ollama.com`) | the model name |
+| Cleanup step of the setup assistant or *Download* in *Settings → AI*, if you start the model download | your local Ollama, which then downloads the model from its own registry (`ollama.com`) | the model name |
 | *Get Ollama* in the setup assistant | opens `https://ollama.com/download` in your web browser | nothing from Hams |
 | Update check: at start, at most once every 24 hours, unless turned off | `api.github.com` (`/repos/Mosaik114/hams/releases/latest`) | a plain HTTPS request without account or identifier (generic user agent `Hams-update-check`); the answer is the latest version number. Nothing is downloaded; offline or on errors nothing is shown |
 | *View* on the update notice | opens the release page on `github.com` in your web browser | nothing from Hams |
-| Text cleanup, prompt mode, warm-up at start, status check every 5 s while the settings window is open | `127.0.0.1:11434` (your local Ollama), or the `[ollama] url` you configured | the transcript and the instructions, only to that address |
+| Text cleanup, *Ask AI*, warm-up at start, status check every 5 s while the settings window is open | `127.0.0.1:11434` (your local Ollama), or the `[ollama] url` you configured | the transcript and the instructions, only to that address |
 
 Nothing else; Hams has no crash reporting. `api.github.com` is the one outbound host the update check adds.
 When GitHub lists a newer release, Hams says so once as a tray notification and keeps a calm notice in the tray
