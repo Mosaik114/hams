@@ -22,6 +22,10 @@ follow [Semantic Versioning](https://semver.org/).
   classic tones are now a quiet sine instead of the loud PC-speaker beep of `winsound.Beep`, and every tone plays
   through the normal sound output, at its volume.
 
+### Security
+- **filelock 4.3.3** (pulled in by the model download through huggingface-hub) instead of 4.2.10, which has
+  known vulnerabilities fixed in 4.3.0.
+
 ## [1.3.7] – 2026-11-18
 
 ### Added
