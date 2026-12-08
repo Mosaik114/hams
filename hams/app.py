@@ -16,7 +16,7 @@ import tkinter as tk
 
 import numpy as np
 
-from hams import branding, process_clock, test_instance, transcription, update_install
+from hams import branding, process_clock, sounds, test_instance, transcription, update_install
 from hams import models as whisper_models
 from hams import ollama as ollama_api
 from hams import ui_kit as uk
@@ -38,15 +38,13 @@ from hams.whisper_model import ModelManager
 from hams.window_position import window_position
 
 if sys.platform == "win32":
-    import winsound
-
     import keyboard
 
     from hams.system_hotkeys import SystemHotkeys
 else:
     # The same names with Linux behind them: the flow below stays the same on both systems.
     from hams import linux
-    from hams.linux import keyboard, winsound
+    from hams.linux import keyboard
     from hams.portal_hotkeys import PortalSystemHotkeys as SystemHotkeys
 
 
@@ -444,7 +442,7 @@ class FloatingTranscriberApp(MainWindowMixin, TrayMixin):
         self._flush_position()
         self._shutting_down = True
         with contextlib.suppress(Exception):
-            winsound.Beep(440, 200)
+            sounds.play(CFG.sound_stop, sounds.STOP, wait=True)
         self._shut_down()
 
     def _shut_down(self) -> None:
@@ -610,10 +608,11 @@ class FloatingTranscriberApp(MainWindowMixin, TrayMixin):
         if problem:
             self.apply_state("restart_needed", None, problem)
 
-    def _beep(self, freq: int, duration: int) -> None:
+    def _beep(self, event: str) -> None:
+        """The chosen tone at the start or end of a recording (`sounds.START`/`STOP`); never blocks."""
         if not CFG.sound_feedback:
             return
-        threading.Thread(target=winsound.Beep, args=(freq, duration), daemon=True, name="beep").start()
+        sounds.play(CFG.sound_start if event == sounds.START else CFG.sound_stop, event)
 
     # ------------------------------------------------------------------ recording
 
@@ -673,7 +672,7 @@ class FloatingTranscriberApp(MainWindowMixin, TrayMixin):
             self.apply_state("error", t("error.recording_not_started"), t("hint.see_log"))
             return
         self.apply_state("recording_prompt" if self._prompt_mode else "recording")
-        self._beep(880, 80)
+        self._beep(sounds.START)
         self._tick_elapsed()
         self._level_tick()
         self._update_tray_tooltip()
@@ -697,7 +696,7 @@ class FloatingTranscriberApp(MainWindowMixin, TrayMixin):
         self._stop_level_ticker()
         notice, self._pending_model_notice = self._pending_model_notice, None
         self._update_tray_tooltip()
-        self._beep(220, 120)
+        self._beep(sounds.STOP)
         self.apply_state("transcribing")
         logger.info("Recording stopped after %.1fs", duration)
         prompt_mode, self._prompt_mode = self._prompt_mode, False

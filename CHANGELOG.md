@@ -5,6 +5,21 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **Choose the signal tones.** New in *Settings → General*: **Start sound** and **Stop sound**, each *Soft* (a small
+  glass bell, rising at the start and falling at the end) or *Classic* (the old pitches). Choosing one plays it. In
+  the configuration file: `[ui] sound_start` and `sound_stop` (`"soft"`, `"classic"` or `"custom:<name>"`).
+- **Sounds of your own.** **Your own sounds → Add …** takes any common audio file (WAV, MP3, OGG, FLAC, M4A …), up to
+  three. Silence at the start is dropped, anything past 3 seconds is cut with a short fade, and the level is brought
+  to that of the built-in tones; the row says when a file was shortened. **Remove …** deletes one again, and a start
+  or stop that used it goes back to *Soft*. The sounds are kept as small WAV files in the data folder (`sounds`); a
+  missing file plays *Soft* instead of nothing.
+
+### Changed
+- **The tones no longer hurt in headphones.** *Soft* is the new default on Windows too (Linux already had it). The
+  classic tones are now a quiet sine instead of the loud PC-speaker beep of `winsound.Beep`, and every tone plays
+  through the normal sound output, at its volume.
+
 ## [1.3.7] – 2026-11-18
 
 ### Added

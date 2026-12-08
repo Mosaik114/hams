@@ -22,7 +22,7 @@ from typing import Any
 
 from tomlkit.exceptions import TOMLKitError
 
-from hams import app_paths, branding, dictation_language, i18n
+from hams import app_paths, branding, dictation_language, i18n, sounds
 from hams import models as whisper_models
 from hams.config_toml import (
     TomlEncodingError,
@@ -201,6 +201,10 @@ class Config:
     #: Where transcripts are saved (`[output] transcripts_dir`, an absolute path); "" is `OUTPUT_DIR`.
     transcripts_dir: str = ""
     sound_feedback: bool = True
+    #: The tone at the start and at the end of a recording (`[ui] sound_start`, `[ui] sound_stop`): "soft",
+    #: "classic" or "custom:<name>" for one of the user's own sounds (see sounds.py).
+    sound_start: str = "soft"
+    sound_stop: str = "soft"
     #: Darstellungsmodus, "light" oder "dark". Ohne Eintrag in der Nutzerdatei
     #: gilt hell — bewusst nicht das Windows-Systemtheme, der Nutzer waehlt
     #: selbst. Ein unbekannter Wert faellt in `normalise_appearance()` auf hell
@@ -717,6 +721,8 @@ def _clean_transcripts_dir(output: SectionReader, current: str) -> str:
 
 def _apply_ui(cfg: Config, ui: SectionReader) -> None:
     cfg.sound_feedback = ui.boolean("sound_feedback", cfg.sound_feedback)
+    cfg.sound_start = _clean_sound(ui, "sound_start", cfg.sound_start)
+    cfg.sound_stop = _clean_sound(ui, "sound_stop", cfg.sound_stop)
     if "window_x" in ui:
         cfg.window_x = clean_coordinate(ui.raw("window_x"))
     if "window_y" in ui:
@@ -729,6 +735,15 @@ def _apply_ui(cfg: Config, ui: SectionReader) -> None:
     # Nutzerdatei, und ein unbekannter Wert soll hell ergeben, keinen Fehler.
     cfg.appearance = normalise_appearance(ui.raw("appearance", cfg.appearance))
     cfg.ui_language = _clean_language(ui.raw("language", cfg.ui_language))
+
+
+def _clean_sound(ui: SectionReader, key: str, current: str) -> str:
+    """A tone setting: "soft", "classic" or "custom:<name>"; anything else is reported and plays the default."""
+    value = ui.raw(key, current)
+    clean = sounds.normalise(value)
+    if clean != value:
+        return ui.reject(key, '"soft", "classic" or "custom:<name>"', value, clean)
+    return clean
 
 
 def _apply_updates(cfg: Config, updates: SectionReader) -> None:

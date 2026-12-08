@@ -21,6 +21,7 @@ from hams import (
     branding,
     dictation_language,
     i18n,
+    sounds,
     support,
     transcription,
     update_install,
@@ -167,6 +168,7 @@ class GeneralSection(Section):
             body, bg_under=Theme.GROUP_SURFACE, value=CFG.sound_feedback, command=self._on_sound
         )
         self.row_sound.set_control(self.switch_sound)
+        self._build_sound_rows(body)
         self._build_transcripts_row(body)
         self._build_folder_row(body)
         self._build_cursor_level_row(body)
@@ -213,6 +215,8 @@ class GeneralSection(Section):
 
     def sync(self) -> None:
         self.switch_sound.set(CFG.sound_feedback, animate=False)
+        self.show_sounds()
+        self.row_sounds.set_description(t("settings.sounds.hint"))
         self.switch_transcripts.set(CFG.save_transcripts, animate=False)
         self.row_transcripts.set_description(self.transcripts_hint(CFG.transcripts_keep_days))
         self.row_folder.set_description(str(transcription.transcripts_folder()))
@@ -229,6 +233,128 @@ class GeneralSection(Section):
     def _on_sound(self, value: bool) -> None:
         CFG.sound_feedback = value
         _persist_config_value("ui", "sound_feedback", value)
+
+    # ---------------------------------------------------------- tones
+
+    #: The file dialog for a sound of one's own (Tk's, on Windows the system's); the tests put their own answer here.
+    choose_sound_file = staticmethod(filedialog.askopenfilename)
+    #: Endings offered in the file dialog; PyAV reads more, but these are the ones people have.
+    SOUND_PATTERNS = "*.wav *.mp3 *.ogg *.oga *.opus *.flac *.m4a *.aac *.wma *.webm"
+    SOUNDS_ADD_WIDTH = 124  # logical, like "Erneut starten"
+    REMOVE_PLACEHOLDER = Text("settings.sounds.remove_placeholder")
+
+    def _build_sound_rows(self, body: tk.Misc) -> None:
+        """Which tone plays at the start and at the end (`[ui] sound_start`/`sound_stop`), and the user's own tones:
+        "Add …" and, once there are some, a select that removes one."""
+        self.select_sound = {}
+        for event, key in ((sounds.START, "settings.sound_start.title"), (sounds.STOP, "settings.sound_stop.title")):
+            row = uk.SettingRow(body, t(key))
+            row.pack(fill="x")
+            select = uk.Select(
+                body,
+                bg_under=Theme.GROUP_SURFACE,
+                options=self.sound_options(),
+                value=self.chosen_sound(event),
+                on_change=lambda value, event=event: self.choose_sound(event, value),
+            )
+            uk.keep_logical_width(select, select.fitting_width(CONTROL_WIDTH))
+            row.set_control(select)
+            self.select_sound[event] = select
+        self.row_sounds = uk.SettingRow(
+            body, t("settings.sounds.title"), variant="description", description=t("settings.sounds.hint"), stacked=True
+        )
+        self.row_sounds.pack(fill="x")
+        box = self.sounds_box = tk.Frame(body, bg=Theme.GROUP_SURFACE, highlightthickness=0, takefocus=0)
+        self.sounds_add_button = uk.SecondaryButton(
+            box, t("settings.sounds.add"), self.add_sound, bg_under=Theme.GROUP_SURFACE, height=uk.Height.STANDARD
+        )
+        uk.keep_logical_width(self.sounds_add_button, self.SOUNDS_ADD_WIDTH)
+        self.select_remove_sound = uk.Select(
+            box, bg_under=Theme.GROUP_SURFACE, on_change=self.remove_sound, placeholder=self.REMOVE_PLACEHOLDER
+        )
+        uk.keep_logical_width(self.select_remove_sound, CONTROL_WIDTH)
+        self.row_sounds.set_control(box)
+        self.show_sounds()
+
+    @staticmethod
+    def sound_options() -> list:
+        """The two built-in tones, then the user's own under their names."""
+        options = [
+            uk.Option(sounds.SOFT, t("settings.sound.soft")),
+            uk.Option(sounds.CLASSIC, t("settings.sound.classic")),
+        ]
+        options += [uk.Option(sounds.custom_key(name), name) for name in sounds.custom_sounds()]
+        return options
+
+    @staticmethod
+    def chosen_sound(event: str) -> str:
+        """The tone that plays for `event`: a custom tone whose file is gone shows (and plays) the default."""
+        return sounds.resolve(CFG.sound_start if event == sounds.START else CFG.sound_stop)
+
+    def show_sounds(self) -> None:
+        """Both selects with the current tones; "Add" only below three, "Remove" only while there are some."""
+        options = self.sound_options()
+        for event, select in self.select_sound.items():
+            select.set_options(options)
+            select.set_value(self.chosen_sound(event))
+        own = sounds.custom_sounds()
+        self.select_remove_sound.set_options([uk.Option(name, name) for name in own])
+        self.select_remove_sound.set_value(None)
+        self.sounds_add_button.set_enabled(len(own) < sounds.MAX_CUSTOM)
+        gap = uk.px(uk.Space.MD)
+        self.sounds_add_button.pack_forget()
+        self.select_remove_sound.pack_forget()
+        self.sounds_add_button.pack(side=uk.mirror_side("right"))
+        if own:
+            self.select_remove_sound.pack(side=uk.mirror_side("right"), padx=uk.mirror_pad((0, gap)))
+
+    def choose_sound(self, event: str, key) -> None:
+        """Stores the tone for `event` and plays it, so the choice is heard at once."""
+        key = sounds.normalise(key)
+        setting = "sound_start" if event == sounds.START else "sound_stop"
+        if getattr(CFG, setting) != key:
+            setattr(CFG, setting, key)
+            _persist_config_value("ui", setting, key)
+        sounds.play(key, event)
+
+    def add_sound(self) -> None:
+        """Asks for an audio file and adds it as a tone of one's own; the row says how it went."""
+        if len(sounds.custom_sounds()) >= sounds.MAX_CUSTOM:
+            self.row_sounds.set_description(t("settings.sounds.full"))
+            return
+        picked = self.choose_sound_file(
+            parent=self.win,
+            title=t("settings.sounds.dialog"),
+            filetypes=[(t("settings.sounds.filetypes"), self.SOUND_PATTERNS)],
+        )
+        if not picked:
+            return
+        try:
+            added = sounds.add(Path(picked))
+        except sounds.SoundError as exc:
+            messages = {"limit": "settings.sounds.full", "silent": "settings.sounds.silent"}
+            messages["write"] = "settings.sounds.write_failed"
+            self.row_sounds.set_description(t(messages.get(exc.reason, "settings.sounds.unreadable")))
+            return
+        self.show_sounds()
+        key = "settings.sounds.shortened" if added.shortened else "settings.sounds.added"
+        self.row_sounds.set_description(t(key, name=added.name))
+        sounds.play(added.key, sounds.START)
+
+    def remove_sound(self, name) -> None:
+        """Deletes a tone of one's own; a start or stop that used it goes back to the default."""
+        if name is None:
+            return
+        if not sounds.remove(name):
+            self.row_sounds.set_description(t("settings.sounds.remove_failed", name=name))
+            self.show_sounds()
+            return
+        for setting in ("sound_start", "sound_stop"):
+            if sounds.custom_name(getattr(CFG, setting)) == name:
+                setattr(CFG, setting, sounds.DEFAULT)
+                _persist_config_value("ui", setting, sounds.DEFAULT)
+        self.show_sounds()
+        self.row_sounds.set_description(t("settings.sounds.removed", name=name))
 
     def _build_transcripts_row(self, body: tk.Misc) -> None:
         """Whether each pasted text is also kept as a file (`[output] save_transcripts`), and for how long."""

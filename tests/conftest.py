@@ -275,6 +275,7 @@ def hams(monkeypatch, patch_everywhere, tmp_path):
     from hams import ollama as ollama_api
     from hams import recording as recording_mod
     from hams import settings_status as status_mod
+    from hams import sounds as sounds_mod
     from hams import transcription as transcription_mod
     from hams.app import FloatingTranscriberApp as App
     from hams.config import CFG
@@ -332,7 +333,7 @@ def hams(monkeypatch, patch_everywhere, tmp_path):
     monkeypatch.setattr(transcription_mod, "keyboard", fakes.keyboard)
     monkeypatch.setattr(transcription_mod, "pyperclip", fakes.clipboard)
     monkeypatch.setattr(transcription_mod, "OUTPUT_DIR", tmp_path / "transkripte")
-    monkeypatch.setattr(app_mod, "winsound", SimpleNamespace(Beep=lambda f, d: fakes.beeps.append((f, d))))
+    monkeypatch.setattr(sounds_mod, "play", lambda key, event, wait=False: fakes.beeps.append((key, event)))
     monkeypatch.setattr(app_mod, "CursorLevel", CursorLevel)
     fakes.sd = fake_sounddevice()
     monkeypatch.setattr(recording_mod, "sd", fakes.sd)

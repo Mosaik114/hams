@@ -93,8 +93,14 @@ keep_days = 30
 transcripts_dir = ""
 
 [ui]
-# Sound-Feedback (Beeps) bei Start/Stop aktivieren.
+# Signalton bei Start/Stopp der Aufnahme.
 sound_feedback = true
+# Welcher Ton beim Start bzw. Stopp spielt: "soft" (sanfte Glocke), "classic"
+# (der alte Piepton, leiser) oder "custom:<Name>" für einen eigenen Ton.
+# Eigene Töne (höchstens drei, je bis 3 Sekunden) fügt man in den Einstellungen
+# unter Allgemein hinzu.
+sound_start = "soft"
+sound_stop = "soft"
 # Darstellungsmodus: "light" oder "dark". Voreinstellung ist hell.
 # Umgestellt wird im Einstellungsfenster unter Allgemein; Hams schreibt
 # die Wahl dann in die Nutzerkonfiguration, nicht hierher.

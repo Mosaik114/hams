@@ -46,6 +46,8 @@ FIELDS = [
     ("output", "keep_days", "transcripts_keep_days", "days"),
     ("output", "transcripts_dir", "transcripts_dir", "text"),
     ("ui", "sound_feedback", "sound_feedback", "bool"),
+    ("ui", "sound_start", "sound_start", "sound"),
+    ("ui", "sound_stop", "sound_stop", "sound"),
     ("updates", "check", "update_check", "bool"),
     ("ui", "cursor_level", "cursor_level", "bool"),
 ]
@@ -59,6 +61,8 @@ WRONG_VALUES = {
     # Only the minutes the settings offer: 0, 2, 5, 10, 30, 60.
     "release": ["10m", "10", True, 1.5, [10], {"a": 1}, -5, 7, 10**9],
     "bool": ["yes", "nein", 1, 0, 1.0, ["true"], {"a": 1}],
+    # Only "soft", "classic" or "custom:<name>" with a name that is a safe file name.
+    "sound": ["loud", "", 42, True, ["soft"], {"a": 1}, "custom:", "custom:../x", "custom:a/b"],
 }
 
 CASES = [

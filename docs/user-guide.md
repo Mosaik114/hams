@@ -74,7 +74,7 @@ chose), you can dictate.
 | `Ctrl+Shift+Alt+Space` | Ask AI | record → transcribe → send to Ollama as a question → paste the answer |
 
 1. Click into the window where the text should go (an editor, a chat box, a browser field).
-2. Press `Ctrl+Shift+Space`. A short beep plays and the Hams window shows *Recording* with a level meter.
+2. Press `Ctrl+Shift+Space`. A short tone plays and the Hams window shows *Recording* with a level meter.
 3. Speak.
 4. Press `Ctrl+Shift+Space` again. Hams transcribes, then pastes the text at the cursor.
 
@@ -209,7 +209,7 @@ The most useful keys:
 | `[hotkeys]` | `transcript`, `prompt` | global shortcuts (dictation and *Ask AI*) |
 | `[audio]` | `device`, `max_recording_seconds` | microphone by name or index, auto-stop |
 | `[output]` | `save_transcripts`, `keep_days`, `transcripts_dir` | keep each pasted text as a file (default off), for how many days (default 30, `0` forever) and where (an absolute folder; empty is `%LOCALAPPDATA%\Hams\transcripts`) |
-| `[ui]` | `language`, `appearance`, `sound_feedback`, `cursor_level` | interface language `"auto"` (default), `"de"`, `"en"`, `"ru"`, `"es"`, `"fr"`, `"ar"` or `"tr"`; light or dark; beeps; the level animation beside the mouse pointer while recording (default `true`, Windows only) |
+| `[ui]` | `language`, `appearance`, `sound_feedback`, `sound_start`, `sound_stop`, `cursor_level` | interface language `"auto"` (default), `"de"`, `"en"`, `"ru"`, `"es"`, `"fr"`, `"ar"` or `"tr"`; light or dark; tones on or off; which tone plays at the start and the end (`"soft"`, `"classic"` or `"custom:<name>"`, see *Settings → General*); the level animation beside the mouse pointer while recording (default `true`, Windows only) |
 | `[updates]` | `check` | daily update check via `api.github.com` (default `true`, `false` turns it off) |
 
 **Interface language.** Hams speaks German, English, Russian, Spanish, French, Arabic and Turkish (*Settings →

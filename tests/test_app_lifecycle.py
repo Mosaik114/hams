@@ -309,7 +309,7 @@ class TestShutdown:
         live_app._quit_on_ui_thread()  # what the Tk thread runs next
         assert live_app._shutting_down
         assert live_app.tray_icon.stopped
-        assert hams.beeps == [(440, 200)]
+        assert hams.beeps == [(CFG.sound_stop, "stop")]
         window.update()
         assert not window.winfo_exists()
 
@@ -331,7 +331,7 @@ class TestShutdown:
     def test_quitting_twice_shuts_down_once(self, live_app, hams):
         live_app._quit_on_ui_thread()
         live_app._quit_on_ui_thread()
-        assert hams.beeps == [(440, 200)]
+        assert hams.beeps == [(CFG.sound_stop, "stop")]
 
     def test_a_broken_tray_does_not_block_quitting(self, live_app):
         def broken():
