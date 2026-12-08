@@ -5,6 +5,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.8] – 2026-12-08
+
 ### Added
 - **Choose the signal tones.** New in *Settings → General*: **Start sound** and **Stop sound**, each *Soft* (a small
   glass bell, rising at the start and falling at the end) or *Classic* (the old pitches). Choosing one plays it. In
