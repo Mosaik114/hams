@@ -117,7 +117,7 @@ preview, set under *Settings → General → Social preview*.
 
 ## Project history
 
-Hams began as a single-file prototype of about 3,400 lines for the thesis, under the working title *Wisper*. It was
+Hams began as a single-file prototype of about 3,400 lines, under the working title *Wisper*. It was
 then split into modules, ported to Linux/Wayland and hardened for daily use; today everything is called `hams`. The
 project grew up in a private monorepo, and its history was imported from there unchanged: early commits also touch
 sibling tools, many commit messages are in German, and a few early timestamps were normalised when squashing.

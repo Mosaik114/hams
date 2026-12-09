@@ -202,7 +202,7 @@ class TestDictation:
         assert i18n._RTL_LETTER.match(dictation_language.HOTWORD_FRAMES["ar"])
 
     def test_german_is_unchanged(self):
-        """The thesis measurements depend on it word for word."""
+        """The original measurements depend on it word for word."""
         assert dictation_language.HOTWORD_FRAMES["de"] == "Ein deutscher Text. Namen und Begriffe darin: {}."
 
     @pytest.mark.parametrize(("ui", "dictation"), [("tr", "tr"), ("ar", "ar"), ("ru", "auto"), ("de", "de")])

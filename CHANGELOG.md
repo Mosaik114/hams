@@ -5,6 +5,14 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.3.9] – 2026-12-09
+
+### Changed
+- **The repository is now called `Mosaik114/hams`.** Update checks, downloads, links in the app and in the docs, the
+  installer and the winget manifests use the new address. GitHub forwards the old one, but Hams 1.3.8 and older
+  only take one-click updates from the old address: there the update notice opens the release page instead, and the
+  setup is installed by hand once.
+
 ## [1.3.8] – 2026-12-08
 
 ### Added
@@ -539,7 +547,7 @@ history for Hams is preserved here.
 - Reproducible WER and latency benchmark `tools/wer_messung.py`.
 - CI on Windows and Linux (tests with an 85 % coverage gate, ruff, `pip-audit`, package build) and a gitleaks
   secret scan.
-- English README, plus `docs/architecture.md` and `docs/evaluation.md` with the thesis measurements.
+- English README, plus `docs/architecture.md` and `docs/evaluation.md` with the measurements.
 
 ### Changed
 - The level meter is logarithmic (dBFS). Speech from half a metre away was barely visible on the old linear scale.

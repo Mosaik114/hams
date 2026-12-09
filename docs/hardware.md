@@ -83,14 +83,14 @@ possibly by a factor of two to four.
   stays around one second, *Base* and *Tiny* well below.
 - Time grows roughly with the length of the recording. A one-minute dictation on the CPU with *Turbo* takes on the
   order of 10–15 s.
-- This is Whisper only. Text cleanup with Ollama comes on top (0.8 s median on the thesis machine with a 7 B model
+- This is Whisper only. Text cleanup with Ollama comes on top (0.8 s median on the measurement machine with a 7 B model
   on the GPU, see [evaluation.md](evaluation.md); much longer on a CPU).
 
 **Accuracy.** Synthetic speech is too clean to rank the models: all of them transcribed the English sample without
 an error, and the German differences were almost only spelling variants (*Team-Meeting* vs. *Teammeeting*,
 *3 Uhr* vs. *drei Uhr*, *Donnerstag nach Mittag* vs. *Donnerstag Nachmittag*). The one real mistake was *Tiny* on the
 GPU garbling *Budgetzahlen*. With real voices, accents, background noise and jargon, the larger models make
-noticeably fewer errors; the thesis benchmark with noise is in [evaluation.md](evaluation.md). No accuracy numbers
+noticeably fewer errors; the benchmark with noise is in [evaluation.md](evaluation.md). No accuracy numbers
 are given here on purpose.
 
 **Memory notes.** *VRAM* is the increase in used GPU memory after the model was loaded and used, read with

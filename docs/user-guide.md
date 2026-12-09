@@ -245,7 +245,7 @@ Dictation language*, or set `[transcription] language` to `"de"`, `"en"`, `"fr"`
   German for German dictation and English (naming the language) for every other one.
 - Each language has its own Whisper hint sentence for the glossary words. With *Automatic*, a detected language
   outside the list is transcribed without glossary hints and cleaned up with neutral English instructions.
-- All accuracy and speed measurements in this project were made in German (thesis) or on short synthetic English
+- All accuracy and speed measurements in this project were made in German ([evaluation.md](evaluation.md)) or on short synthetic English
   and German samples ([hardware.md](hardware.md)). The other languages work but are not benchmarked.
 
 ## Glossary: names and special words

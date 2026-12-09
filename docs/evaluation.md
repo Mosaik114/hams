@@ -17,9 +17,9 @@ This summarises the original measurements of Hams (September 2026). They cover t
 | Whisper | `turbo`, CUDA `float16`, `beam_size = 1`, Silero VAD, German, `condition_on_previous_text = false`; batched (batch 8) above 30 s |
 | Cleanup LLM | `qwen2.5:7b` (Q4_K_M) via Ollama, `keep_alive = 30m`, warmed up at start, 30 s timeout |
 
-All thesis measurements in this document were taken with `qwen2.5:7b`. The current default cleanup and prompt model
-is `qwen3.5:9b` (thinking mode off); it was not part of the thesis measurements. The section
-[LLM cleanup quality](#llm-cleanup-quality) was measured after the thesis, with `qwen3.5:9b`.
+All original measurements in this document were taken with `qwen2.5:7b`. The current default cleanup and prompt model
+is `qwen3.5:9b` (thinking mode off); it was not part of the original measurements. The section
+[LLM cleanup quality](#llm-cleanup-quality) was measured later, with `qwen3.5:9b`.
 
 **Metrics**
 
@@ -75,7 +75,7 @@ response time (3.09 s → 0.72 s) is the combined effect and cannot be split bet
 | Keep `torch` out of the process: preload cuBLAS/cuDNN from the NVIDIA wheels instead of relying on `torch` (at the time also hidden during the CTranslate2 import; removed later, since the installer has no `torch`) ([architecture.md](architecture.md#design-decisions)) | CTranslate2 imports its converters unconditionally, which pulled in `torch` and `transformers` | import 1.803 s → 0.298 s, working set 505.9 MB → 74.8 MB, `site-packages` 6620 MB → 2280 MB | d, d, n |
 | Batched inference (batch 8) above 30 s of audio | sequential decoding dropped words on long recordings | 26–45 % faster and 1.3–2.7 pp lower WER from 47.5 s up; no gain below 30 s ([table](#recognition-quality-wer)) | d |
 | `int8_float16` instead of `float16` (evaluated, **not adopted**) | cheaper precision | same WER (12.90 %), 8 % faster; `float16` kept as a precaution | d |
-| Cleanup at `temperature 0` with a fixed seed, plus an output guard (after the thesis, `qwen3.5:9b`) | the model rephrased, invented digits and once echoed its prompt | WER after cleanup 13.32 % → 12.12 %, flagged outputs 16 → 6 of 378, same latency ([LLM cleanup quality](#llm-cleanup-quality)) | d |
+| Cleanup at `temperature 0` with a fixed seed, plus an output guard (later, `qwen3.5:9b`) | the model rephrased, invented digits and once echoed its prompt | WER after cleanup 13.32 % → 12.12 %, flagged outputs 16 → 6 of 378, same latency ([LLM cleanup quality](#llm-cleanup-quality)) | d |
 
 The Ollama status query (4.023 s → 0.016 s) and the time until the hotkey is ready (≈ 3.0 s → 0.38 s) improved in
 the same period; the changes behind them are not broken down in this repository.
@@ -282,10 +282,10 @@ waits.
 - Not measured: beam-size and model-size comparisons, VRAM per process, and cold start after the changes. WER with
   vs. without cleanup and content preservation are covered by [LLM cleanup quality](#llm-cleanup-quality), but only
   on synthetic speech.
-- Ollama, CUDA and CTranslate2 versions were not recorded for the thesis measurements.
+- Ollama, CUDA and CTranslate2 versions were not recorded for the original measurements.
 
 ## Who ran the measurements
 
 Most measurements were run by an AI coding agent (Claude Code) under measurement rules written by the author, who
-also chose what to measure and reviewed the results. The thesis discloses this. The same split applies to the code:
+also chose what to measure and reviewed the results. The same split applies to the code:
 the author owned scope, architecture decisions and review; the agent wrote most of it.

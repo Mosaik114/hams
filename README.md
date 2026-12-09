@@ -115,7 +115,7 @@ drops most words, an output guard pastes the raw transcript instead. Details: [a
 
 <p align="center"><img src="docs/images/settings-ai.png" width="360" alt="Settings, AI tab: text cleanup on, Ollama running, Qwen 3.5 9B as cleanup and Ask AI model"><br><sub>Local AI cleanup with the Ollama model of your choice.</sub></p>
 
-## The thesis: is local fast enough?
+## The question: is local fast enough?
 
 *Hams* (Arabic **همس**, "whisper") started as a university project and is the dictation tool
 I use every day. The question: **can speech recognition plus LLM post-processing run fully locally, system-wide,

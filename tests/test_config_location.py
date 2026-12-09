@@ -478,4 +478,4 @@ class TestDocumentedOllamaDefault:
         text = (self.ROOT / "docs" / "evaluation.md").read_text(encoding="utf-8")
         flat = " ".join(text.split())
         assert f"current default cleanup and prompt model is `{default}`" in flat
-        assert "All thesis measurements in this document were taken with `qwen2.5:7b`" in flat
+        assert "All original measurements in this document were taken with `qwen2.5:7b`" in flat

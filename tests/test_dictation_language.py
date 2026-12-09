@@ -19,7 +19,7 @@ AUDIO = np.full(16000, 0.2, dtype=np.float32)
 
 # ---------------------------------------------------------------- German stays byte for byte
 
-#: The German texts as they were before the language became configurable. The thesis measurements depend on them.
+#: The German texts as they were before the language became configurable. The original measurements depend on them.
 OLD_HOTWORD_FRAME = "Ein deutscher Text. Namen und Begriffe darin: {}."
 OLD_GLOSSARY_HINT = "Diese Wörter sind richtig geschrieben und bleiben genau so: "
 OLD_PLAIN_SYSTEM = (
